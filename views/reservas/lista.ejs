@@ -6,25 +6,27 @@
   <ul>
     <% reservas.forEach(r => { %>
       <li>
-        <li>
-
-  <a href="/reservas/<%= r.id %>">
-    <%= r.estudiante %>
-    —
-    <%= r.sala %>
-    —
-    <%= r.fecha %>
-    —
-    <%= r.turno %>
-  </a>
-
-  |
-
-  <a href="/reservas/<%= r.id %>/editar">
-    Editar
-  </a>
-
-</li>
+        <a href="/reservas/<%= r.id %>">
+          <%= r.estudiante %>
+          —
+          <%= r.sala %>
+          —
+          <%= r.fecha %>
+          —
+          <%= r.turno %>
+        </a>
+        |
+        <a href="/reservas/<%= r.id %>/editar">
+          Editar
+        </a>
+        |
+        <a href="/reservas/<%= r.id %>/estado">
+          Estado
+        </a>
+        |
+        <a href="/reservas/<%= r.id %>/eliminar">
+          Eliminar
+        </a>
       </li>
     <% }) %>
   </ul>

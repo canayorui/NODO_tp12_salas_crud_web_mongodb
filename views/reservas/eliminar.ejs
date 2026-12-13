@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Eliminar reserva</title>
+</head>
+<body>
+
+  <h1>Eliminar reserva</h1>
+
+  <% if (error) { %>
+    <p style="color:red;">
+      <%= error %>
+    </p>
+  <% } %>
+
+  <p>
+    Esta acción es permanente.
+  </p>
+
+  <ul>
+    <li>
+      ID:
+      <%= reserva._id %>
+    </li>
+
+    <li>
+      Estudiante:
+      <%= reserva.estudiante %>
+    </li>
+
+    <li>
+      Sala:
+      <%= reserva.sala %>
+    </li>
+
+    <li>
+      Fecha:
+      <%= reserva.fecha %>
+    </li>
+
+    <li>
+      Turno:
+      <%= reserva.turno %>
+    </li>
+  </ul>
+
+  <form
+    method="post"
+    action="/reservas/<%= reserva._id %>/eliminar"
+  >
+
+    <input
+      type="hidden"
+      name="confirmar"
+      value="si"
+    >
+
+    <button type="submit">
+      Eliminar
+    </button>
+
+    <a href="/reservas">
+      Cancelar
+    </a>
+
+  </form>
+
+</body>
+</html>

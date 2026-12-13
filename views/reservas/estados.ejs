@@ -1,0 +1,24 @@
+<h1>Cambiar estado</h1>
+<% if (typeof error !== 'undefined') { %>
+  <p style="color: red;"><%= error %></p>
+<% } %>
+
+<form method="post" action="/reservas/<%= reserva._id %>/estado">
+<p>
+  Reserva de:
+  <strong><%= reserva.estudiante || "ID " + reserva._id %></strong>
+</p>
+<label for="estado">Estado:</label>
+
+<select id="estado" name="estado">
+  <option value="pendiente" <%= reserva.estado === "pendiente" ? "selected" : "" %>>
+    Pendiente
+  </option>
+  <option value="confirmada" <%= reserva.estado === "confirmada" ? "selected" : "" %>>
+    Confirmada
+  </option>
+</select>
+ <br><br>
+<button type="submit">Guardar</button>
+<a href="/reservas">Cancelar</a>
+</form>

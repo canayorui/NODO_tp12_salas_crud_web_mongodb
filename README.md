@@ -1,451 +1,131 @@
-# TP10 - Consultas avanzadas de reservas de salas con MongoDB
+# TP 12 - Cambio parcial y eliminación de reservas
+
+Aplicación web y API REST para administrar reservas de salas con Node.js,
+Express, MongoDB Atlas y Mongoose.
 
 ## Alumna
 
 Sheyla Canayo
 
-## Repositorio
+## Configuración
 
-tp-10-salas-consultas-mongodb
-
-## Punto de partida
-
-Este trabajo práctico fue desarrollado a partir de una copia funcional del TP09 - CRUD de reservas de salas con MongoDB.
-
-La aplicación mantiene la arquitectura implementada en trabajos anteriores y amplía las capacidades de consulta de la API mediante filtros, ordenación, paginación y selección de campos.
-
-## Tecnologías utilizadas
-
-- Node.js
-- Express 5
-- MongoDB Atlas Free (M0)
-- Mongoose
-- Postman
-- ESLint
-- Prettier
-
-## Base de datos
-
-- Base de datos: `reservas_salas_u10`
-- Colección: `reservas`
-
-## Configuración de MongoDB Atlas
-
-Se utilizó un clúster MongoDB Atlas Free (M0).
-
-Para reproducir el entorno:
-
-1. Crear o reutilizar un clúster Atlas.
-2. Crear un usuario con permisos de lectura y escritura.
-3. Autorizar la dirección IP utilizada.
-4. Obtener la URI de conexión para Node.js.
-5. Configurar el archivo `.env`.
-
-## Variables de entorno
-
-Crear un archivo `.env` tomando como referencia `.env.example`.
-
-Ejemplo:
+El proyecto utiliza la base `reservas_salas_u12` y la colección `reservas`.
+Copiar `.env.example` como `.env` y configurar una URI privada de MongoDB Atlas.
+No publicar `.env`, credenciales ni `node_modules`.
 
 ```env
 PORT=3000
 NODE_ENV=development
-MONGODB_URI=mongodb+srv://USUARIO:CLAVE@HOST/reservas_salas_u10?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://USUARIO:CLAVE@HOST/reservas_salas_u12?retryWrites=true&w=majority
 ```
 
-El archivo `.env` no se publica en GitHub.
-
-## Instalación
-
-Instalar dependencias:
+## Instalación y ejecución
 
 ```bash
-npm install
+npm ci
+npm run check
+node --env-file=.env scripts/comprobar-conexion.js
+node --env-file=.env src/index.js
 ```
 
-## Ejecución
+La aplicación queda en `http://localhost:3000`.
 
-Iniciar el servidor:
+## Campos
 
-```bash
-npm start
-```
+- `estudiante`: texto obligatorio.
+- `email`: texto obligatorio que contiene `@`.
+- `sala`: Sala Norte, Sala Sur o Sala Multimedia.
+- `fecha`: texto obligatorio.
+- `turno`: Mañana, Tarde o Noche.
+- `personas`: entero de 1 a 6.
+- `estado`: pendiente o confirmada.
 
-El sitio quedará disponible en:
+La creación web asigna el estado inicial `pendiente`. La edición completa web
+conserva los siete campos y continúa disponible en `/reservas/:id/editar`.
 
-```text
-http://localhost:3000
-```
+## Rutas web
 
-La API estará disponible en:
+| Método | Ruta | Resultado |
+|---|---|---|
+| GET | `/reservas` | Lista reservas |
+| GET | `/reservas/nueva` | Formulario de alta |
+| POST | `/reservas` | Crea una reserva |
+| GET | `/reservas/:id/editar` | Formulario de edición completa |
+| POST | `/reservas/:id/editar` | Guarda los siete campos |
+| GET | `/reservas/:id/estado` | Formulario parcial de estado |
+| POST | `/reservas/:id/estado` | Cambia únicamente estado |
+| GET | `/reservas/:id/eliminar` | Confirmación de eliminación |
+| POST | `/reservas/:id/eliminar` | Elimina solo con `confirmar=si` |
 
-```text
-http://localhost:3000/api/reservas
-```
+Cancelar en los formularios es navegación de lectura y no modifica ni elimina
+nada. Un POST web exitoso que cambia estado o elimina devuelve `303` hacia
+`/reservas`; para ver el `303` en Postman desactivar
+`Settings > Automatically follow redirects`.
 
-## Estructura del proyecto
+## Rutas API
 
-```text
-src/
-│
-├── config/
-│   ├── base-datos.js
-│   └── entorno.js
-│
-├── controllers/
-│   ├── api-reservas.js
-│   └── reservas.js
-│
-├── middleware/
-│
-├── modelos/
-│   └── reserva.js
-│
-├── router/
-│   ├── api-reservas.js
-│   └── reservas.js
-│
-├── services/
-│   └── reservas.js
-│
-├── views/
-│
-└── public/
-```
+La API mantiene la creación, consulta, actualización completa y eliminación:
 
-## Modelo Reserva
+- `GET /api/reservas`
+- `GET /api/reservas/:id`
+- `POST /api/reservas`
+- `PUT /api/reservas/:id`
+- `PATCH /api/reservas/:id`
+- `DELETE /api/reservas/:id`
 
-La colección utiliza el siguiente esquema:
+### PATCH
 
-| Campo | Tipo | Regla |
-|---------|---------|---------|
-| estudiante | String | Obligatorio |
-| email | String | Obligatorio y contiene @ |
-| sala | String | Enum |
-| fecha | String | Obligatorio |
-| turno | String | Enum |
-| personas | Number | Entero entre 1 y 6 |
-| estado | String | pendiente / confirmada |
-
-## Endpoints disponibles
-
-### Listado
-
-```http
-GET /api/reservas
-```
-
-### Consulta por ID
-
-```http
-GET /api/reservas/:id
-```
-
-### Creación
-
-```http
-POST /api/reservas
-```
-
-### Actualización completa
-
-```http
-PUT /api/reservas/:id
-```
-
-### Actualización parcial
-
-```http
-PATCH /api/reservas/:id
-```
-
-### Eliminación
-
-```http
-DELETE /api/reservas/:id
-```
-
-## Funcionalidades incorporadas en TP10
-
-### 1. Filtro por sala
-
-Permite consultar únicamente las reservas de una sala determinada.
-
-Ejemplo:
-
-```http
-GET /api/reservas?sala=Sala Norte
-```
-
-Resultado esperado:
-
-- Devuelve únicamente reservas de Sala Norte.
-
-Si no existen coincidencias:
-
-```json
-[]
-```
-
-con estado HTTP:
-
-```http
-200 OK
-```
-
----
-
-### 2. Ordenación
-
-La API permite ordenar resultados utilizando el parámetro:
-
-```text
-orden
-```
-
-Opciones disponibles:
-
-```text
-estudiante
-personas-asc
-personas-desc
-```
-
-Ejemplos:
-
-```http
-GET /api/reservas?orden=estudiante
-```
-
-```http
-GET /api/reservas?orden=personas-asc
-```
-
-```http
-GET /api/reservas?orden=personas-desc
-```
-
----
-
-### 3. Paginación
-
-Parámetros disponibles:
-
-```text
-pagina
-limite
-```
-
-Valores por defecto:
-
-```text
-pagina = 1
-limite = 2
-```
-
-Ejemplo:
-
-```http
-GET /api/reservas?pagina=2&limite=2
-```
-
-Respuesta:
+`PATCH` mantiene como campos permitidos `personas` y `estado`. Cualquier otro
+campo, cuerpo vacío, valor de estado inventado o `personas` fuera de 1 a 6
+devuelve `400`. El ejemplo válido conserva el resto del documento:
 
 ```json
 {
-  "datos": [],
-  "pagina": 2,
-  "limite": 2,
-  "total": 6,
-  "paginas": 3
+  "estado": "confirmada"
 }
 ```
 
-Validaciones:
+### DELETE
 
-- pagina entre 1 y 1000.
-- limite entre 1 y 20.
+Un ID válido y existente elimina con `204` sin cuerpo. Repetir la eliminación
+devuelve `404`; un ID con formato inválido devuelve `400`.
 
----
+## Datos ilustrativos
 
-### 4. Selección de campos
+Si la base está vacía, crear desde el formulario:
 
-Las consultas recuperan únicamente los campos necesarios del recurso:
+| Estudiante | Email | Sala | Fecha | Turno | Personas |
+|---|---|---|---|---|---:|
+| Ana Ejemplo | ana@example.com | Sala Norte | 2026-11-11 | Mañana | 2 |
+| Bruno Ejemplo | bruno@example.com | Sala Sur | 2026-11-11 | Tarde | 3 |
 
-```text
-estudiante
-email
-sala
-fecha
-turno
-personas
-estado
-```
+No se vacía ni se duplican documentos al ejecutar las pruebas. La base
+permanece persistida después de reiniciar el servidor.
 
-manteniendo el identificador requerido para la representación de la respuesta.
+## Validaciones web
 
-## Datos utilizados para las pruebas
+`POST /reservas/:id/estado` admite exclusivamente una sola clave `estado` con
+valor `pendiente` o `confirmada`. Vacío, campos extra, opciones inventadas y
+campos repetidos producen `400` HTML sin cambiar el documento.
 
-Se registraron seis reservas de prueba:
+`POST /reservas/:id/eliminar` admite exclusivamente una sola clave
+`confirmar=si`. Vacío, `confirmar=no`, campos extra y repetición producen
+`400`; repetir una eliminación ya realizada devuelve `404`.
 
-1. Ana Ejemplo
-2. Bruno Ejemplo
-3. Carla Ejemplo
-4. Diego Ejemplo
-5. Elena Ejemplo
-6. Fabian Ejemplo
+## Prueba rápida con Postman
 
-Distribuidas entre:
+1. Obtener el listado API y guardar los IDs de Ana, Bruno y un registro
+   descartable.
+2. Comprobar `GET /api/reservas/:idAna`.
+3. Enviar `PATCH` con `{"estado":"confirmada"}` y verificar que los otros seis
+   campos y el ID permanezcan iguales.
+4. Probar los `PATCH` con `{}`, estado inventado y verificar que sigue intacto.
+5. Desde la web, cambiar Ana a `pendiente`.
+6. Abrir el formulario de Bruno y cancelar; luego confirmar su eliminación.
+7. Verificar `303` en el POST web, `404` después en la API y `204` al eliminar
+   el registro descartable por API.
+8. Reiniciar el servidor y comprobar que Ana mantiene su cambio, Bruno y el
+   registro descartable siguen ausentes, y que la edición completa funciona.
 
-- Sala Norte
-- Sala Sur
-- Sala Multimedia
-
-## Matriz de pruebas
-
-### Filtro
-
-| Caso | Resultado esperado |
-|--------|--------|
-| Sala Norte | 4 reservas |
-| Sala Sur | 1 reserva |
-| Sala Multimedia | 1 reserva |
-| Sala inexistente | [] |
-
-### Orden
-
-| Caso | Resultado esperado |
-|--------|--------|
-| estudiante | Orden alfabético |
-| personas-asc | Menor a mayor |
-| personas-desc | Mayor a menor |
-
-### Paginación
-
-| Caso | Resultado esperado |
-|--------|--------|
-| pagina=1 limite=2 | primeras 2 reservas |
-| pagina=2 limite=2 | siguientes 2 reservas |
-| pagina=3 limite=2 | últimas 2 reservas |
-| pagina=4 limite=2 | [] |
-
-### Casos inválidos
-
-| Caso | Resultado esperado |
-|--------|--------|
-| pagina=0 | 400 |
-| pagina=1.5 | 400 |
-| limite=21 | 400 |
-
-## Persistencia
-
-Los datos permanecen almacenados en MongoDB Atlas después de reiniciar el servidor.
-
-Para comprobarlo:
-
-1. Crear reservas.
-2. Reiniciar el servidor.
-3. Consultar nuevamente los mismos registros.
-4. Verificar que continúan existiendo.
-5. Confirmar la existencia de los documentos en MongoDB Atlas.
-
-## Comparación con el TP09
-
-### TP09
-
-Implementó:
-
-- GET
-- POST
-- PUT
-- PATCH
-- DELETE
-
-Completando el CRUD.
-
-### TP10
-
-Incorpora:
-
-- Filtro por sala.
-- Ordenación.
-- Paginación.
-- Selección de campos.
-
-sin alterar el CRUD existente.
-
-## Pregunta conceptual
-
-### Si incorporáramos información de salas, ¿qué datos describen una sala y cuáles una reserva?
-
-Datos de una sala:
-
-- nombre
-- ubicación
-- capacidad
-- equipamiento disponible
-
-Datos de una reserva:
-
-- estudiante
-- email
-- fecha
-- turno
-- cantidad de personas
-- estado
-
-### ¿Conviene usar referencias o documentos embebidos?
-
-En este caso conviene utilizar referencias.
-
-Una misma sala puede tener muchas reservas diferentes a lo largo del tiempo. Utilizar referencias evita duplicar información de la sala en cada documento de reserva y simplifica la actualización de los datos propios de la sala.
-
-## Calidad del código
-
-Formatear el proyecto:
-
-```bash
-npm run format
-```
-
-Comprobar calidad:
-
-```bash
-npm run check
-```
-
-## Seguridad
-
-No se publican:
-
-- credenciales
-- contraseñas
-- URI privadas
-- archivos `.env`
-- datos personales reales
-- carpetas `node_modules`
-
-## Ejemplosen postman:
-
-- GET /api/reservas:
-![RESERVAS](<imagenes/Captura de pantalla 2026-11-25 205612.png>)
-
-- GET /api/reservas?sala=Sala Norte:
-![busqueda por sala](<imagenes/Captura de pantalla 2026-11-25 210151.png>)
-
-- GET /api/reservas?orden=personas-asc
-![personas en orden ascendente](<imagenes/Captura de pantalla 2026-11-25 210426.png>)
-
-- GET /api/reservas?pagina=1&limite=2
-![pagina y limite](<imagenes/Captura de pantalla 2026-11-25 210535.png>)
-
-- GET /api/reservas?pagina=4&limite=2
-![alt text](<imagenes/Captura de pantalla 2026-11-25 210638.png>)
-
-- Casos inválidos (pagina=0, limite=21, etc.)
-![pagina=0, limite=21](<imagenes/Captura de pantalla 2026-11-25 210903.png>)
-![pagina = 4, limite1.3](<imagenes/Captura de pantalla 2026-11-25 211226.png>)
-![measaje = invalido](<imagenes/Captura de pantalla 2026-12-07 190245.png>)
-
-- MongoDB Atlas mostrando las 6 reservas
-![reservas](<imagenes/Captura de pantalla 2026-11-25 213045.png>)
+Las capturas o registros de pruebas no deben incluir la URI real, claves,
+contraseñas ni datos personales reales.

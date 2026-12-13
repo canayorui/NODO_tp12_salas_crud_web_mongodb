@@ -1,5 +1,5 @@
 {
-  "name": "tp-09-salas-crud-mongodb",
+  "name": "tp-12-salas-crud-web-mongodb",
   "version": "1.0.0",
   "main": "src/index.js",
   "scripts": {
