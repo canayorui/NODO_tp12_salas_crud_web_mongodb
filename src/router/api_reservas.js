@@ -9,8 +9,8 @@ function manejarErrorAsincrono(controlador) {
 function crearRouterApiReservas(controlador) {
   const router = express.Router();
 
+  router.get("/consulta", manejarErrorAsincrono(controlador.consultar));
   router.get("/", manejarErrorAsincrono(controlador.listar));
-  router.get("/buscar", manejarErrorAsincrono(controlador.consultar));
   router.get("/:id", manejarErrorAsincrono(controlador.detalle));
   router.post("/", manejarErrorAsincrono(controlador.crear));
   router.put("/:id", manejarErrorAsincrono(controlador.actualizarCompleta));

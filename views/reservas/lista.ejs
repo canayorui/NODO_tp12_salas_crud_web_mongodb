@@ -13,38 +13,17 @@
 
   <div>
     <label>Sala</label>
-
-    <select name="sala">
-
-      <option value="">
-        Todas
-      </option>
-
-      <option
-        value="Sala Norte"
-        <%= criterios?.sala === "Sala Norte"
-          ? "selected"
-          : "" %>>
-        Sala Norte
-      </option>
-
-      <option
-        value="Sala Sur"
-        <%= criterios?.sala === "Sala Sur"
-          ? "selected"
-          : "" %>>
-        Sala Sur
-      </option>
-
-      <option
-        value="Sala Multimedia"
-        <%= criterios?.sala === "Sala Multimedia"
-          ? "selected"
-          : "" %>>
-        Sala Multimedia
-      </option>
-
-    </select>
+    <input
+      type="text"
+      name="sala"
+      value="<%= criterios?.sala || '' %>"
+      list="salas"
+    >
+    <datalist id="salas">
+      <option value="Sala Norte"></option>
+      <option value="Sala Sur"></option>
+      <option value="Sala Multimedia"></option>
+    </datalist>
   </div>
 
   <div>
@@ -84,9 +63,9 @@
 
     <select name="limite">
 
-      <option value="2" <%= criterios?.limite === "2" ? "selected" : "" %>>2</option>
-      <option value="5" <%= criterios?.limite === "5" ? "selected" : "" %>>5</option>
-      <option value="10" <%= criterios?.limite === "10" ? "selected" : "" %>>10</option>
+      <option value="2" <%= Number(criterios?.limite) === 2 ? "selected" : "" %>>2</option>
+      <option value="5" <%= Number(criterios?.limite) === 5 ? "selected" : "" %>>5</option>
+      <option value="10" <%= Number(criterios?.limite) === 10 ? "selected" : "" %>>10</option>
 
     </select>
   </div>
@@ -153,19 +132,11 @@
 <div>
 
   <% if (paginaActual > 1) { %>
-
-    <a href="/reservas?q=<%= criterios.q %>&sala=<%= criterios.sala %>&orden=<%= criterios.orden %>&limite=<%= criterios.limite %>&pagina=<%= paginaActual - 1 %>">
-      Anterior
-    </a>
-
+    <a href="<%= urlAnterior %>">Anterior</a>
   <% } %>
 
   <% if (paginaActual < paginas) { %>
-
-    <a href="/reservas?q=<%= criterios.q %>&sala=<%= criterios.sala %>&orden=<%= criterios.orden %>&limite=<%= criterios.limite %>&pagina=<%= paginaActual + 1 %>">
-      Siguiente
-    </a>
-
+    <a href="<%= urlSiguiente %>">Siguiente</a>
   <% } %>
 
 </div>

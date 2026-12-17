@@ -4,35 +4,43 @@ function idValido(id) {
 }
 
 function crearControladorReservas(servicio) {
-  async listado(req, res, next) {
-  try {
-    const criterios = leerCriterios(req.query);
-
-    const resultado = await servicio.buscar(criterios);
-
-    return res.render("reservas/lista", {
-      titulo: "Listado de reservas",
-      reservas: resultado.datos,
-      criterios,
-      total: resultado.total,
-      paginas: resultado.paginas,
-      paginaActual: resultado.pagina,
-    });
-  } catch (error) {
-    if (error.status === 400) {
-      return res.status(400).render("no_encontrados", {
-        titulo: "Consulta inválida",
-        error: error.message,
-      });
-    }
-
-    return next(error);
-  }
-},
   return {
-   catch (error) {
-    return next(error);
-  }
+    async listado(req, res, next) {
+      try {
+        const criterios = leerCriterios(req.query);
+        const resultado = await servicio.buscar(criterios);
+
+        function crearUrl(pagina) {
+          const parametros = new URLSearchParams();
+          if (criterios.q) parametros.set("q", criterios.q);
+          if (criterios.sala) parametros.set("sala", criterios.sala);
+          parametros.set("orden", criterios.orden);
+          parametros.set("limite", String(criterios.limite));
+          if (pagina > 1) parametros.set("pagina", String(pagina));
+          const consulta = parametros.toString();
+          return consulta ? `/reservas?${consulta}` : "/reservas";
+        }
+
+        return res.render("reservas/lista", {
+          titulo: "Listado de reservas",
+          reservas: resultado.datos,
+          criterios,
+          total: resultado.total,
+          paginas: resultado.paginas,
+          paginaActual: resultado.pagina,
+          urlPrimera: crearUrl(1),
+          urlAnterior: crearUrl(resultado.pagina - 1),
+          urlSiguiente: crearUrl(resultado.pagina + 1),
+        });
+      } catch (error) {
+        if (error.status === 400) {
+          return res.status(400).render("no_encontrados", {
+            titulo: "Consulta inválida",
+            error: error.message,
+          });
+        }
+        return next(error);
+      }
     },
 
     formulario(req, res) {

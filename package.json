@@ -1,5 +1,5 @@
 {
-  "name": "tp-12-salas-crud-web-mongodb",
+  "name": "tp-13-salas-consultas-web-mongodb",
   "version": "1.0.0",
   "main": "src/index.js",
   "scripts": {

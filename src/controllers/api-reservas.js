@@ -72,70 +72,64 @@ function representarReserva(reserva) {
 function crearControladorApiReservas(servicio) {
   return {
     async consultar(req, res) {
-  let criterios;
-
-  try {
-    criterios = leerCriterios(req.query);
-  } catch (error) {
-    if (error.status === 400) {
-      return res.status(400).json({
-        error: error.message,
-      });
-    }
-
-    throw error;
-  }
-
-  const resultado = await servicio.buscar(criterios);
-
-  return res.status(200).json({
-    datos: resultado.datos.map(representarReserva),
-    pagina: resultado.pagina,
-    limite: resultado.limite,
-    total: resultado.total,
-    paginas: resultado.paginas,
-  });
- },query;
-
-      const paginaNumero = Number(pagina);
-      const limiteNumero = Number(limite);
-
-      if (
-        !Number.isInteger(paginaNumero) ||
-        paginaNumero < 1 ||
-        paginaNumero > 1000
-      ) {
-        return res
-          .status(400)
-          .json({ error: "pagina invalida" });
+      let criterios;
+      try {
+        criterios = leerCriterios(req.query);
+      } catch (error) {
+        if (error.status === 400) {
+          return res.status(400).json({ error: error.message });
+        }
+        throw error;
       }
-
-      if (
-        !Number.isInteger(limiteNumero) ||
-        limiteNumero < 1 ||
-        limiteNumero > 20
-      ) {
-        return res.status(400).json({
-          error: "limite invalido",
-        });
-      }
-
-      const resultado = await servicio.buscar({
-        q,
-        sala,
-        orden,
-        pagina: paginaNumero,
-        limite: limiteNumero,
-      });
-
-      return res.json({
+      const resultado = await servicio.buscar(criterios);
+      return res.status(200).json({
         datos: resultado.datos.map(representarReserva),
         pagina: resultado.pagina,
         limite: resultado.limite,
         total: resultado.total,
         paginas: resultado.paginas,
       });
-    }
+    },
+    async listar(req, res) {
+      const permitidos = ["sala", "orden", "pagina", "limite"];
+      for (const clave of Object.keys(req.query)) {
+        if (!permitidos.includes(clave)) {
+          return res.status(400).json({ error: `Parámetro desconocido: ${clave}` });
+        }
+        if (typeof req.query[clave] !== "string") {
+          return res
+            .status(400)
+            .json({ error: `El parámetro ${clave} debe aparecer una sola vez como texto` });
+        }
+      }
+
+      const sala = req.query.sala === undefined ? "" : req.query.sala.trim();
+      const orden = req.query.orden === undefined ? "estudiante" : req.query.orden.trim();
+      const paginaTexto = req.query.pagina ?? "1";
+      const limiteTexto = req.query.limite ?? "2";
+      if (!["", "estudiante", "personas-asc", "personas-desc"].includes(orden)) {
+        return res.status(400).json({ error: "Orden inválido" });
+      }
+      if (!/^\d+$/.test(paginaTexto) || !/^\d+$/.test(limiteTexto)) {
+        return res.status(400).json({ error: "Parámetros de paginación inválidos" });
+      }
+      const pagina = Number(paginaTexto);
+      const limite = Number(limiteTexto);
+      if (
+        !Number.isInteger(pagina) ||
+        pagina < 1 ||
+        pagina > 1000 ||
+        !Number.isInteger(limite) ||
+        limite < 1 ||
+        limite > 20
+      ) {
+        return res.status(400).json({ error: "Parámetros de paginación inválidos" });
+      }
+
+      const filtro = sala ? { sala } : {};
+      const resultado = await servicio.listar(filtro, orden, pagina, limite);
+      return res.json(resultado.datos.map(representarReserva));
+    },
     async detalle(req, res) {
       const { id } = req.params;
 
@@ -149,8 +143,8 @@ function crearControladorApiReservas(servicio) {
       }
 
       return res.json(representarReserva(reserva));
-    }
-  
+    },
+
     async crear(req, res) {
       if (!req.is("application/json")) {
         return res.status(400).json({ error: "Se requiere Content-Type JSON" });

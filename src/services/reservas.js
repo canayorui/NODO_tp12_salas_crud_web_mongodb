@@ -50,43 +50,43 @@ async function buscar({
   limite = 2,
 }) {
   const filtro = {};
-  const textoSeguro = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-  filtro.estudiante = {
-    $regex: textoSeguro,
-    $options: "i",
+  if (q) {
+    const textoSeguro = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filtro.estudiante = {
+      $regex: textoSeguro,
+      $options: "i",
+    };
   }
 
-  if(sala) {
+  if (sala) {
     filtro.sala = sala;
   }
 
   let criterioOrden;
   switch (orden) {
-    case "persona-asc":
-      criterioOrden = {personas: 1, _id: 1};
+    case "personas-asc":
+      criterioOrden = { personas: 1, _id: 1 };
       break;
-    case "persona-desc":
-      criterioOrden = {personas: -1, _id: 1};
+    case "personas-desc":
+      criterioOrden = { personas: -1, _id: 1 };
       break;
     default:
-      criterioOrden = {estudiante: 1, _id: 1};
+      criterioOrden = { estudiante: 1, _id: 1 };
   }
 
   const total = await Reserva.countDocuments(filtro);
   const salto = (pagina - 1) * limite;
-  const datos = await Reserva.find(filtro).sort(criterioOrden).skip(salto).limit(limite);
+  const datos = await Reserva.find(filtro)
+    .sort(criterioOrden)
+    .skip(salto)
+    .limit(limite);
   return {
     datos,
     total,
     pagina,
     limite,
-    paginas:
-        Math.ceil(
-          total/limite
-        ),
+    paginas: Math.ceil(total / limite),
   };
-
 }
 
 async function buscarPorId(id) {
