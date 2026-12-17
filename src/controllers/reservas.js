@@ -1,4 +1,5 @@
 const { leerCriterios } = require("../services/criterios-reservas");
+const { URLSearchParams } = require("node:url");
 function idValido(id) {
   return /^[a-f\d]{24}$/i.test(id);
 }

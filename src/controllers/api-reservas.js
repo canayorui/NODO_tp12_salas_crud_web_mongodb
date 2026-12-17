@@ -94,24 +94,31 @@ function crearControladorApiReservas(servicio) {
       const permitidos = ["sala", "orden", "pagina", "limite"];
       for (const clave of Object.keys(req.query)) {
         if (!permitidos.includes(clave)) {
-          return res.status(400).json({ error: `Parámetro desconocido: ${clave}` });
-        }
-        if (typeof req.query[clave] !== "string") {
           return res
             .status(400)
-            .json({ error: `El parámetro ${clave} debe aparecer una sola vez como texto` });
+            .json({ error: `Parámetro desconocido: ${clave}` });
+        }
+        if (typeof req.query[clave] !== "string") {
+          return res.status(400).json({
+            error: `El parámetro ${clave} debe aparecer una sola vez como texto`,
+          });
         }
       }
 
       const sala = req.query.sala === undefined ? "" : req.query.sala.trim();
-      const orden = req.query.orden === undefined ? "estudiante" : req.query.orden.trim();
+      const orden =
+        req.query.orden === undefined ? "estudiante" : req.query.orden.trim();
       const paginaTexto = req.query.pagina ?? "1";
       const limiteTexto = req.query.limite ?? "2";
-      if (!["", "estudiante", "personas-asc", "personas-desc"].includes(orden)) {
+      if (
+        !["", "estudiante", "personas-asc", "personas-desc"].includes(orden)
+      ) {
         return res.status(400).json({ error: "Orden inválido" });
       }
       if (!/^\d+$/.test(paginaTexto) || !/^\d+$/.test(limiteTexto)) {
-        return res.status(400).json({ error: "Parámetros de paginación inválidos" });
+        return res
+          .status(400)
+          .json({ error: "Parámetros de paginación inválidos" });
       }
       const pagina = Number(paginaTexto);
       const limite = Number(limiteTexto);
@@ -123,7 +130,9 @@ function crearControladorApiReservas(servicio) {
         limite < 1 ||
         limite > 20
       ) {
-        return res.status(400).json({ error: "Parámetros de paginación inválidos" });
+        return res
+          .status(400)
+          .json({ error: "Parámetros de paginación inválidos" });
       }
 
       const filtro = sala ? { sala } : {};
