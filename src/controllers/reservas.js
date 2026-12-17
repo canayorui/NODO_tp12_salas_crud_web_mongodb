@@ -1,19 +1,38 @@
+const { leerCriterios } = require("../services/criterios-reservas");
 function idValido(id) {
   return /^[a-f\d]{24}$/i.test(id);
 }
 
 function crearControladorReservas(servicio) {
+  async listado(req, res, next) {
+  try {
+    const criterios = leerCriterios(req.query);
+
+    const resultado = await servicio.buscar(criterios);
+
+    return res.render("reservas/lista", {
+      titulo: "Listado de reservas",
+      reservas: resultado.datos,
+      criterios,
+      total: resultado.total,
+      paginas: resultado.paginas,
+      paginaActual: resultado.pagina,
+    });
+  } catch (error) {
+    if (error.status === 400) {
+      return res.status(400).render("no_encontrados", {
+        titulo: "Consulta inválida",
+        error: error.message,
+      });
+    }
+
+    return next(error);
+  }
+},
   return {
-    async listado(req, res, next) {
-      try {
-        const { datos: reservas } = await servicio.listar();
-        return res.render("reservas/lista", {
-          titulo: "Listado",
-          reservas,
-        });
-      } catch (error) {
-        return next(error);
-      }
+   catch (error) {
+    return next(error);
+  }
     },
 
     formulario(req, res) {

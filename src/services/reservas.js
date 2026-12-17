@@ -42,6 +42,53 @@ async function listar(
     limite,
   };
 }
+async function buscar({
+  q = "",
+  sala = "",
+  orden = "estudiante",
+  pagina = 1,
+  limite = 2,
+}) {
+  const filtro = {};
+  const textoSeguro = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  filtro.estudiante = {
+    $regex: textoSeguro,
+    $options: "i",
+  }
+
+  if(sala) {
+    filtro.sala = sala;
+  }
+
+  let criterioOrden;
+  switch (orden) {
+    case "persona-asc":
+      criterioOrden = {personas: 1, _id: 1};
+      break;
+    case "persona-desc":
+      criterioOrden = {personas: -1, _id: 1};
+      break;
+    default:
+      criterioOrden = {estudiante: 1, _id: 1};
+  }
+
+  const total = await Reserva.countDocuments(filtro);
+  const salto = (pagina - 1) * limite;
+  const datos = await Reserva.find(filtro).sort(criterioOrden).skip(salto).limit(limite);
+  return {
+    datos,
+    total,
+    pagina,
+    limite,
+    paginas:
+        Math.ceil(
+          total/limite
+        ),
+  };
+
+}
+
 async function buscarPorId(id) {
   return Reserva.findById(id);
 }
@@ -79,6 +126,7 @@ async function eliminar(id) {
 
 module.exports = {
   listar,
+  buscar,
   buscarPorId,
   crear,
   contar,

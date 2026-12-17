@@ -1,3 +1,4 @@
+const { leerCriterios } = require("../services/criterios-reservas");
 const camposDeReserva = [
   "estudiante",
   "email",
@@ -70,14 +71,31 @@ function representarReserva(reserva) {
 
 function crearControladorApiReservas(servicio) {
   return {
-    async listar(req, res) {
-      const { sala, orden, pagina = 1, limite = 2 } = req.query;
+    async consultar(req, res) {
+  let criterios;
 
-      if (sala !== undefined && typeof sala !== "string") {
-        return res.status(400).json({
-          error: "El parámetro sala debe aparecer una sola vez como texto",
-        });
-      }
+  try {
+    criterios = leerCriterios(req.query);
+  } catch (error) {
+    if (error.status === 400) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+
+    throw error;
+  }
+
+  const resultado = await servicio.buscar(criterios);
+
+  return res.status(200).json({
+    datos: resultado.datos.map(representarReserva),
+    pagina: resultado.pagina,
+    limite: resultado.limite,
+    total: resultado.total,
+    paginas: resultado.paginas,
+  });
+ },query;
 
       const paginaNumero = Number(pagina);
       const limiteNumero = Number(limite);
@@ -89,7 +107,7 @@ function crearControladorApiReservas(servicio) {
       ) {
         return res
           .status(400)
-          .json({ error: "la pagina debe ser un entero entre el 1 al 100" });
+          .json({ error: "pagina invalida" });
       }
 
       if (
@@ -98,27 +116,26 @@ function crearControladorApiReservas(servicio) {
         limiteNumero > 20
       ) {
         return res.status(400).json({
-          error: "el limite debe ser un entero entre el 1 al 20",
+          error: "limite invalido",
         });
       }
 
-      const filtro = sala === undefined ? {} : { sala }; //*
-      const resultado = await servicio.listar(
-        filtro,
+      const resultado = await servicio.buscar({
+        q,
+        sala,
         orden,
-        paginaNumero,
-        limiteNumero,
-      );
+        pagina: paginaNumero,
+        limite: limiteNumero,
+      });
 
       return res.json({
         datos: resultado.datos.map(representarReserva),
-        pagina: paginaNumero,
-        limite: limiteNumero,
+        pagina: resultado.pagina,
+        limite: resultado.limite,
         total: resultado.total,
-        paginas: Math.ceil(resultado.total / limiteNumero),
+        paginas: resultado.paginas,
       });
-    },
-
+    }
     async detalle(req, res) {
       const { id } = req.params;
 
@@ -132,8 +149,8 @@ function crearControladorApiReservas(servicio) {
       }
 
       return res.json(representarReserva(reserva));
-    },
-
+    }
+  
     async crear(req, res) {
       if (!req.is("application/json")) {
         return res.status(400).json({ error: "Se requiere Content-Type JSON" });

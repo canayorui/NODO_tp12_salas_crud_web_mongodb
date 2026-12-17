@@ -31,9 +31,9 @@ async function conectarBaseDatos() {
     throw error;
   }
 
-  if (baseDatos !== "reservas_salas_u12") {
+  if (baseDatos !== "reservas_salas_u13") {
     const error = new Error(
-      "MONGODB_URI debe apuntar a la base de datos reservas_salas_u12",
+      "MONGODB_URI debe apuntar a la base de datos reservas_salas_u13",
     );
     error.code = "MONGODB_DATABASE_INVALID";
     throw error;

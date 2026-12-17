@@ -1,7 +1,126 @@
 <h2>Listado de reservas</h2>
+<form method="get" action="/reservas">
 
-<% if (reservas.length === 0) { %>
-  <p>No hay reservas registradas.</p>
+  <div>
+    <label>Buscar estudiante</label>
+
+    <input
+      type="text"
+      name="q"
+      value="<%= criterios?.q || '' %>"
+    >
+  </div>
+
+  <div>
+    <label>Sala</label>
+
+    <select name="sala">
+
+      <option value="">
+        Todas
+      </option>
+
+      <option
+        value="Sala Norte"
+        <%= criterios?.sala === "Sala Norte"
+          ? "selected"
+          : "" %>>
+        Sala Norte
+      </option>
+
+      <option
+        value="Sala Sur"
+        <%= criterios?.sala === "Sala Sur"
+          ? "selected"
+          : "" %>>
+        Sala Sur
+      </option>
+
+      <option
+        value="Sala Multimedia"
+        <%= criterios?.sala === "Sala Multimedia"
+          ? "selected"
+          : "" %>>
+        Sala Multimedia
+      </option>
+
+    </select>
+  </div>
+
+  <div>
+    <label>Orden</label>
+
+    <select name="orden">
+
+      <option
+        value="estudiante"
+        <%= criterios?.orden === "estudiante"
+          ? "selected"
+          : "" %>>
+        Estudiante
+      </option>
+
+      <option
+        value="personas-asc"
+        <%= criterios?.orden === "personas-asc"
+          ? "selected"
+          : "" %>>
+        Personas ↑
+      </option>
+
+      <option
+        value="personas-desc"
+        <%= criterios?.orden === "personas-desc"
+          ? "selected"
+          : "" %>>
+        Personas ↓
+      </option>
+
+    </select>
+  </div>
+
+  <div>
+    <label>Límite</label>
+
+    <select name="limite">
+
+      <option value="2" <%= criterios?.limite === "2" ? "selected" : "" %>>2</option>
+      <option value="5" <%= criterios?.limite === "5" ? "selected" : "" %>>5</option>
+      <option value="10" <%= criterios?.limite === "10" ? "selected" : "" %>>10</option>
+
+    </select>
+  </div>
+
+  <button type="submit">
+    Buscar
+  </button>
+
+  <a href="/reservas">
+    Limpiar
+  </a>
+
+</form>
+
+<hr>
+
+<% if (total === 0) { %>
+
+  <p>No hay coincidencias para esta búsqueda.</p>
+
+  <a href="/reservas">
+    Limpiar búsqueda
+  </a>
+
+<% } else if (reservas.length === 0) { %>
+
+  <p>
+    La página solicitada está fuera de los resultados disponibles.
+  </p>
+
+  <a href="<%= urlPrimera %>">
+    Volver a la primera página
+  </a>
+
 <% } else { %>
   <ul>
     <% reservas.forEach(r => { %>
@@ -31,3 +150,22 @@
     <% }) %>
   </ul>
 <% } %>
+<div>
+
+  <% if (paginaActual > 1) { %>
+
+    <a href="/reservas?q=<%= criterios.q %>&sala=<%= criterios.sala %>&orden=<%= criterios.orden %>&limite=<%= criterios.limite %>&pagina=<%= paginaActual - 1 %>">
+      Anterior
+    </a>
+
+  <% } %>
+
+  <% if (paginaActual < paginas) { %>
+
+    <a href="/reservas?q=<%= criterios.q %>&sala=<%= criterios.sala %>&orden=<%= criterios.orden %>&limite=<%= criterios.limite %>&pagina=<%= paginaActual + 1 %>">
+      Siguiente
+    </a>
+
+  <% } %>
+
+</div>
