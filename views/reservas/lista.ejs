@@ -113,18 +113,25 @@
           —
           <%= r.turno %>
         </a>
-        |
-        <a href="/reservas/<%= r.id %>/editar">
-          Editar
-        </a>
-        |
-        <a href="/reservas/<%= r.id %>/estado">
-          Estado
-        </a>
-        |
-        <a href="/reservas/<%= r.id %>/eliminar">
-          Eliminar
-        </a>
+        <% if (usuarioActual) { %>
+
+  <a href="/reservas/<%= r.id %>/editar">
+    Editar
+  </a>
+
+  |
+
+  <a href="/reservas/<%= r.id %>/estado">
+    Estado
+  </a>
+
+  |
+
+  <a href="/reservas/<%= r.id %>/eliminar">
+    Eliminar
+  </a>
+
+<% } %>
       </li>
     <% }) %>
   </ul>

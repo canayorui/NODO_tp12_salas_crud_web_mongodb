@@ -3,22 +3,26 @@ const {
   prepararAreaReservas,
   validarReserva,
 } = require("../middleware/reservas");
+const { exigirSesionWeb } = require("../middleware/exigir-sesion");
 
 function crearRouterReservas(controlador) {
   const router = express.Router();
-
   router.use(prepararAreaReservas);
 
   router.get("/", controlador.listado);
-  router.get("/nueva", controlador.formulario);
-  router.get("/:id/editar", controlador.editar);
-  router.post("/:id/editar", controlador.guardarEdicion);
-  router.get("/:id/estado", controlador.cambiarEstado);
-  router.post("/:id/estado", controlador.guardarEstado);
-  router.get("/:id/eliminar", controlador.confirmarEliminacion);
-  router.post("/:id/eliminar", controlador.eliminar);
+  router.get("/nueva", exigirSesionWeb, controlador.formulario);
+  router.get("/:id/editar", exigirSesionWeb, controlador.editar);
+  router.post("/:id/editar", exigirSesionWeb, controlador.guardarEdicion);
+  router.get("/:id/estado", exigirSesionWeb, controlador.cambiarEstado);
+  router.post("/:id/estado", exigirSesionWeb, controlador.guardarEstado);
+  router.get(
+    "/:id/eliminar",
+    exigirSesionWeb,
+    controlador.confirmarEliminacion,
+  );
+  router.post("/:id/eliminar", exigirSesionWeb, controlador.eliminar);
   router.get("/:id", controlador.detalle);
-  router.post("/", validarReserva, controlador.crear);
+  router.post("/", exigirSesionWeb, validarReserva, controlador.crear);
 
   return router;
 }

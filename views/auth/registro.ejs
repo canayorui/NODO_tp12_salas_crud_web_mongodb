@@ -1,0 +1,39 @@
+<h2>Registro de usuarios</h2>
+
+<% if (error) { %>
+  <p style="color: red;">
+    <%= error %>
+  </p>
+<% } %>
+
+<form method="post" action="/auth/registro">
+  <div>
+    <label for="email">Email</label>
+    <input
+      type="email"
+      id="email"
+      name="email"
+      value="<%= email %>"
+      required
+    >
+  </div>
+
+  <div>
+    <label for="clave">Contraseña</label>
+    <input
+      type="password"
+      id="clave"
+      name="clave"
+      minlength="12"
+      required
+    >
+  </div>
+
+  <button type="submit">
+    Registrarme
+  </button>
+</form>
+
+<p>
+  La contraseña debe tener al menos 12 caracteres y no superar los 72 bytes.
+</p>

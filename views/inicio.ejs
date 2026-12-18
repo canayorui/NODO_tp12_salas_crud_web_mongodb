@@ -2,5 +2,7 @@
 <p>Esta aplicación permite consultar salas de estudio y reservar un turno temporal.</p>
 <ul>
   <li><a href="/reservas">Ver listado de reservas</a></li>
-  <li><a href="/reservas/nueva">Crear nueva reserva</a></li>
+  <% if (usuarioActual) { %>
+    <li><a href="/reservas/nueva">Crear nueva reserva</a></li>
+  <% } %>
 </ul>

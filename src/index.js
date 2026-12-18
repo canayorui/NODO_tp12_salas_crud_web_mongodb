@@ -5,6 +5,8 @@ const {
 } = require("./config/base-datos");
 const crearApp = require("./app");
 const servicioReservas = require("./services/reservas");
+const servicioUsuarios = require("./services/usuario");
+const Usuario = require("./modelos/usuarios");
 
 async function iniciarServidor() {
   let servidor;
@@ -14,9 +16,11 @@ async function iniciarServidor() {
     const configuracion = leerConfiguracion();
     await conectarBaseDatos();
     baseDatosConectada = true;
+    await Usuario.init();
 
     const app = crearApp({
       servicio: servicioReservas,
+      servicioUsuarios,
       formatoMorgan: configuracion.formatoMorgan,
     });
 
@@ -37,7 +41,8 @@ async function iniciarServidor() {
     if (
       error.code === "MONGODB_URI_MISSING" ||
       error.code === "MONGODB_URI_INVALID" ||
-      error.code === "MONGODB_DATABASE_INVALID"
+      error.code === "MONGODB_DATABASE_INVALID" ||
+      error.code === "SESSION_SECRET_INVALID"
     ) {
       console.error(error.message);
     }

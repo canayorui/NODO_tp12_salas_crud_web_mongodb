@@ -11,9 +11,41 @@
     <h1>Reservas de Salas</h1>
     <nav>
       <a href="/">Inicio</a> |
-      <a href="/reservas">Listado</a> |
-      <a href="/reservas/nueva">Nueva reserva</a>
+      <a href="/reservas">Listado</a>
+      <% if (usuarioActual) { %>
+        | <a href="/reservas/nueva">Nueva reserva</a>
+      <% } %>
     </nav>
+    <div class="usuario-sesion">
+
+  <% if (usuarioActual) { %>
+
+    <span>
+      Sesión iniciada:
+      <strong><%= usuarioActual.email %></strong>
+    </span>
+
+    <form method="post" action="/auth/salir">
+      <button type="submit">
+        Cerrar sesión
+      </button>
+    </form>
+
+  <% } else { %>
+
+    <a href="/auth/login">
+      Iniciar sesión
+    </a>
+
+    |
+
+    <a href="/auth/registro">
+      Registrarse
+    </a>
+
+  <% } %>
+
+</div>
   </header>
   <main>
     <%- body %>

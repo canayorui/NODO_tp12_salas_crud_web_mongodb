@@ -7,13 +7,18 @@ const crearControladorReservas = require("./controllers/reservas");
 const crearControladorApiReservas = require("./controllers/api-reservas");
 const crearRouterReservas = require("./router/reservas");
 const crearRouterApiReservas = require("./router/api_reservas");
+const crearControladorAuth = require("./controllers/auth");
+const crearRouterAuth = require("./router/auth");
+const configurarSesiones = require("./config/sesiones");
 
-function crearApp({ servicio, formatoMorgan }) {
+function crearApp({ servicio, servicioUsuarios, formatoMorgan }) {
   const app = express();
   const controlador = crearControladorReservas(servicio);
   const controladorApi = crearControladorApiReservas(servicio);
   const routerReservas = crearRouterReservas(controlador);
   const routerApiReservas = crearRouterApiReservas(controladorApi);
+  const controladorAuth = crearControladorAuth(servicioUsuarios);
+  const { routerWeb, routerApi } = crearRouterAuth(controladorAuth);
 
   app.set("views", path.join(__dirname, "../views"));
   app.set("view engine", "ejs");
@@ -25,7 +30,11 @@ function crearApp({ servicio, formatoMorgan }) {
   app.use(expressLayouts);
   app.use(express.static(path.join(__dirname, "../public")));
   app.use(express.urlencoded({ extended: true }));
-  app.use(express.json());
+  app.use(configurarSesiones());
+  app.use((req, res, next) => {
+    res.locals.usuarioActual = req.session?.usuario || null;
+    next();
+  });
 
   app.get("/", (req, res) => {
     res.render("inicio", { titulo: "Inicio" });
@@ -46,6 +55,8 @@ function crearApp({ servicio, formatoMorgan }) {
 
   app.use("/reservas", routerReservas);
   app.use("/api/reservas", routerApiReservas);
+  app.use("/auth", routerWeb);
+  app.use("/api/auth", routerApi);
 
   app.use((req, res) => {
     if (req.path === "/api" || req.path.startsWith("/api/")) {
