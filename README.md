@@ -130,18 +130,6 @@ En la revisión actual no se pudo establecer conexión con Atlas desde el
 entorno de ejecución. Completar la columna de resultados con observaciones
 reales antes de la entrega.
 
-### Imágenes de comprobación
-
-Espacio para agregar capturas de Postman y navegador:
-
-- Registro e ingreso: **[agregar imagen]**
-- Consultas y operaciones con sesión: **[agregar imagen]**
-- Rechazo sin sesión y cierre: **[agregar imagen]**
-- Persistencia después del reinicio: **[agregar imagen]**
-
-No incluir en capturas, exportaciones o repositorio secretos, contraseñas,
-cookies, hashes, credenciales ni datos personales reales.
-
 ## Cómo funciona
 
 - **Usuarios y sesiones:** `usuarios` guarda el email normalizado y el hash de
